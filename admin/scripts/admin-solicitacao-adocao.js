@@ -422,7 +422,7 @@ function renderizar() {
   if (btnEntrevista) {
     btnEntrevista.dataset.marcada = entrevistaMarcada ? "true" : "false";
     btnEntrevista.innerHTML = entrevistaMarcada
-      ? '<i class="fa-solid fa-clipboard-check"></i><span>Entrevista</span>'
+      ? '<i class="fa-solid fa-clipboard-check"></i><span>Entrevista Realizada</span>'
       : '<i class="fa-regular fa-clipboard"></i><span>Entrevista</span>';
     btnEntrevista.title = entrevistaMarcada
       ? "Desmarcar entrevista realizada"
