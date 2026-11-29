@@ -28,7 +28,7 @@
 }
 
 /* =========================================================
-   GRID DE BANNERS (3 colunas no desktop)
+   GRID DE BANNERS
    ========================================================= */
 
 .banners-grid {
@@ -216,33 +216,41 @@
    MODAL DE CRIAÇÃO DE BANNER
    ========================================================= */
 
-/* Overlay com scroll quando o modal é maior que a viewport */
+/* Overlay dos modais (comum pra criar e excluir) */
 .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 20, 15, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
     overflow-y: auto;
-    padding: 24px;
+    animation: fadeIn 0.2s ease;
 }
+
+.modal-overlay[hidden] {
+    display: none;
+}
+
+/* --- Modal de criação (form) --- */
 
 .modal-banner {
     max-width: 560px;
     width: 100%;
     padding: 0;
     text-align: left;
-
-    /* Nunca passa da viewport */
-    max-height: calc(100vh - 48px);
+    max-height: calc(100vh - 40px);
     display: flex;
     flex-direction: column;
-
-    /* Centraliza verticalmente quando cabe */
     margin: auto;
-
     background: #fffaf3;
     border-radius: 20px;
     box-shadow: 0 20px 50px rgba(45, 20, 15, 0.25);
-    animation: subirModal 0.2s ease;
+    animation: subir 0.25s ease;
 }
 
-/* Header fixo no topo */
 .modal-header-banner {
     display: flex;
     align-items: flex-start;
@@ -297,7 +305,7 @@
     border-color: #d8bca0;
 }
 
-/* Form — rola dentro do modal se precisar */
+/* Form */
 .form-banner {
     padding: 22px 26px 24px;
     display: flex;
@@ -307,8 +315,6 @@
     flex: 1 1 auto;
     min-height: 0;
 }
-
-/* -------- Campos -------- */
 
 .campo-banner {
     display: flex;
@@ -355,7 +361,6 @@
     color: #b9a89b;
 }
 
-/* Contador inline no label (alinhado à direita) */
 .contador-campo {
     font-size: 11px;
     color: #a4876f;
@@ -364,8 +369,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* -------- Upload -------- */
-
+/* Upload */
 .upload-banner {
     position: relative;
     width: 100%;
@@ -480,8 +484,7 @@
     transform: scale(1.08);
 }
 
-/* -------- Rodapé do modal -------- */
-
+/* Rodapé do modal de criação */
 .modal-acoes-banner {
     display: flex;
     gap: 10px;
@@ -520,7 +523,6 @@
     border-color: #d8bca0;
 }
 
-/* BOTÃO SALVAR — vinho (brand), não vermelho (perigo) */
 .modal-acoes-banner .botao-primario-banner {
     background: #a92d17;
     color: #fff;
@@ -538,6 +540,99 @@
     opacity: 0.6;
     cursor: not-allowed;
     transform: none;
+}
+
+/* =========================================================
+   MODAL DE EXCLUSÃO (padrão modal-caixa)
+   ========================================================= */
+
+.modal-caixa {
+    background: #fffaf3;
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(45, 20, 15, 0.3);
+    animation: subir 0.25s ease;
+    margin: auto;
+}
+
+.modal-caixa .modal-icone {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #fdeee9;
+    color: #a92d17;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.modal-caixa h3 {
+    font-family: "Playfair Display", serif;
+    font-size: 21px;
+    margin: 0 0 8px;
+    color: #7e2415;
+    font-weight: 700;
+}
+
+.modal-caixa p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #9c7d68;
+    margin: 0 0 22px;
+}
+
+.modal-acoes-excluir {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.modal-acoes-excluir .botao-secundario,
+.modal-acoes-excluir .botao-perigo {
+    flex: 1;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 22px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+}
+
+.modal-acoes-excluir .botao-secundario {
+    background: transparent;
+    color: #7e2415;
+    border-color: #e5d4be;
+}
+
+.modal-acoes-excluir .botao-secundario:hover {
+    background: #fbe6d7;
+}
+
+.modal-acoes-excluir .botao-perigo {
+    background: #a92d17;
+    color: #fff;
+}
+
+.modal-acoes-excluir .botao-perigo:hover {
+    background: #7e2415;
+}
+
+.modal-acoes-excluir .botao-perigo:disabled,
+.modal-acoes-excluir .botao-secundario:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* =========================================================
@@ -572,19 +667,33 @@
     background: #a92d17;
 }
 
-@keyframes subirToast {
+/* =========================================================
+   ANIMAÇÕES
+   ========================================================= */
+
+@keyframes fadeIn {
     from {
-        transform: translateY(20px);
         opacity: 0;
     }
 
     to {
-        transform: translateY(0);
         opacity: 1;
     }
 }
 
-@keyframes subirModal {
+@keyframes subir {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes subirToast {
     from {
         transform: translateY(20px);
         opacity: 0;
@@ -637,12 +746,15 @@
         min-height: 180px;
     }
 
-    .modal-acoes-banner {
+    .modal-acoes-banner,
+    .modal-acoes-excluir {
         flex-direction: column-reverse;
     }
 
     .modal-acoes-banner .botao-secundario,
-    .modal-acoes-banner .botao-primario-banner {
+    .modal-acoes-banner .botao-primario-banner,
+    .modal-acoes-excluir .botao-secundario,
+    .modal-acoes-excluir .botao-perigo {
         width: 100%;
     }
 

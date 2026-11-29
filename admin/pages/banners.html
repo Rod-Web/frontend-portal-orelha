@@ -191,15 +191,15 @@
     </div>
 </div>
 
-<!-- ============ MODAL DE CONFIRMAÇÃO DE EXCLUSÃO ============ -->
+<!-- ============ MODAL DE CONFIRMAÇÃO DE EXCLUSÃO (padrão modal-caixa) ============ -->
 <div class="modal-overlay" id="modalExcluirBanner" hidden>
-    <div class="modal">
-        <div class="modal-icone perigo">
-            <i class="fa-solid fa-trash-can"></i>
+    <div class="modal-caixa">
+        <div class="modal-icone">
+            <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
         <h3>Excluir banner?</h3>
-        <p id="modalExcluirTexto">O banner será removido permanentemente.</p>
-        <div class="modal-acoes">
+        <p id="modalExcluirTexto">Essa ação não pode ser desfeita.</p>
+        <div class="modal-acoes-excluir">
             <button type="button" class="botao-secundario" id="cancelarExcluirBanner">Cancelar</button>
             <button type="button" class="botao-perigo" id="confirmarExcluirBanner">Sim, excluir</button>
         </div>

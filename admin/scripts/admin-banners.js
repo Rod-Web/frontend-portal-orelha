@@ -202,7 +202,6 @@ async function carregarBanners() {
     return;
   }
 
-  // Ordena: mais recentes primeiro
   banners = [...resultado].sort(
     (a, b) => Date.parse(b.data_cadastro) - Date.parse(a.data_cadastro),
   );
@@ -346,10 +345,7 @@ formCriar?.addEventListener("submit", async (e) => {
     }
 
     mostrarToast("Banner adicionado com sucesso.", "sucesso");
-
     fecharModalCriar();
-
-    // Recarrega a lista do backend (fonte de verdade)
     await carregarBanners();
   } catch (erro) {
     console.error("Erro ao criar banner:", erro);
@@ -381,7 +377,6 @@ function fecharModalExcluir() {
    ========================================================= */
 
 gridEl.addEventListener("click", (e) => {
-  // Excluir
   const btnExcluir = e.target.closest(".banner-excluir");
   if (btnExcluir) {
     if (btnExcluir.disabled) return;
@@ -392,7 +387,6 @@ gridEl.addEventListener("click", (e) => {
     return;
   }
 
-  // Adicionar
   const btnAdicionar = e.target.closest(".banner-add");
   if (btnAdicionar) {
     if (btnAdicionar.disabled) return;
@@ -419,6 +413,7 @@ confirmarExcluirBtn?.addEventListener("click", async () => {
   const titulo = bannerParaExcluir.titulo;
 
   confirmarExcluirBtn.disabled = true;
+  cancelarExcluirBtn.disabled = true;
   confirmarExcluirBtn.innerHTML =
     '<i class="fa-solid fa-spinner fa-spin"></i> Excluindo…';
 
@@ -431,10 +426,7 @@ confirmarExcluirBtn?.addEventListener("click", async () => {
     }
 
     mostrarToast(`"${titulo}" foi excluído.`, "sucesso");
-
     fecharModalExcluir();
-
-    // Atualiza local + re-renderiza
     banners = banners.filter((b) => b.id !== id);
     renderizar();
   } catch (erro) {
@@ -442,6 +434,7 @@ confirmarExcluirBtn?.addEventListener("click", async () => {
     mostrarToast("Não foi possível excluir o banner.", "falha");
   } finally {
     confirmarExcluirBtn.disabled = false;
+    cancelarExcluirBtn.disabled = false;
     confirmarExcluirBtn.textContent = "Sim, excluir";
   }
 });
