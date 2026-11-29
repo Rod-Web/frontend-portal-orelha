@@ -1,16 +1,101 @@
 // scripts/index.js
 
+import url from "../ambiente.js";
+
 /* =========================================================
-   CARROSSEL
+   CARROSSEL — DINÂMICO
+   Busca /banners, renderiza; se vazio, remove o bloco inteiro
    ========================================================= */
-const slides = document.querySelectorAll(".slide");
-const pontos = document.querySelectorAll(".ponto");
-const botaoAnterior = document.querySelector(".seta.anterior");
-const botaoProximo = document.querySelector(".seta.proxima");
 
+const API_BANNERS = `${url}/banners`;
+
+const carrosselEl = document.getElementById("carrossel");
+
+let slides = [];
+let pontos = [];
 let slideAtual = 0;
-let temporizador;
+let temporizador = null;
 
+const PLACEHOLDER_BANNER =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(`
+<svg xmlns='http://www.w3.org/2000/svg' width='800' height='350'>
+  <rect width='800' height='350' fill='#f4e8df'/>
+  <text x='50%' y='50%' text-anchor='middle' dy='.3em'
+        font-family='sans-serif' font-size='64' fill='#63291e'>🐾</text>
+</svg>
+`);
+
+/* ---------------------------------------------------------
+   Renderiza o carrossel com os banners recebidos
+   --------------------------------------------------------- */
+function renderizarCarrossel(banners) {
+  if (!carrosselEl) return;
+
+  // Vazio → esconde o bloco inteiro (Sobre sobe)
+  if (!banners.length) {
+    carrosselEl.hidden = true;
+    return;
+  }
+
+  // Monta slides + pontos
+  const slidesHTML = banners
+    .map(
+      (b, i) => `
+        <article class="slide${i === 0 ? " ativo" : ""}">
+            <img
+                src="${b.url_image || PLACEHOLDER_BANNER}"
+                alt="${(b.alt || b.titulo || "Banner").replace(/"/g, "&quot;")}"
+                loading="${i === 0 ? "eager" : "lazy"}"
+                onerror="this.onerror=null; this.src='${PLACEHOLDER_BANNER}'"
+            >
+        </article>
+    `,
+    )
+    .join("");
+
+  const pontosHTML = banners
+    .map(
+      (_, i) =>
+        `<button class="ponto${i === 0 ? " selecionado" : ""}" aria-label="Ir para o slide ${i + 1}"></button>`,
+    )
+    .join("");
+
+  // Injeta tudo dentro do carrossel
+  carrosselEl.innerHTML = `
+        ${slidesHTML}
+
+        <button class="seta anterior" aria-label="Slide anterior">‹</button>
+        <button class="seta proxima" aria-label="Próximo slide">›</button>
+
+        <div class="pontos">${pontosHTML}</div>
+    `;
+
+  // Mostra o carrossel
+  carrosselEl.hidden = false;
+
+  // Marca como single se só tiver 1 banner (esconde setas/pontos)
+  carrosselEl.classList.toggle("single", banners.length === 1);
+
+  // Atualiza referências locais
+  slides = carrosselEl.querySelectorAll(".slide");
+  pontos = carrosselEl.querySelectorAll(".ponto");
+
+  // Reinicia estado
+  slideAtual = 0;
+
+  // Binda eventos
+  configurarEventosCarrossel();
+
+  // Só inicia o autoplay se tiver mais de 1 banner
+  if (banners.length > 1) {
+    reiniciarCarrossel();
+  }
+}
+
+/* ---------------------------------------------------------
+   Navegação
+   --------------------------------------------------------- */
 function mostrarSlide(indice) {
   if (!slides.length) return;
 
@@ -25,38 +110,60 @@ function mostrarSlide(indice) {
 
 function reiniciarCarrossel() {
   clearInterval(temporizador);
-  if (slides.length) {
+  if (slides.length > 1) {
     temporizador = setInterval(() => mostrarSlide(slideAtual + 1), 5000);
   }
 }
 
-botaoAnterior?.addEventListener("click", () => {
-  mostrarSlide(slideAtual - 1);
-  reiniciarCarrossel();
-});
+function configurarEventosCarrossel() {
+  const botaoAnterior = carrosselEl.querySelector(".seta.anterior");
+  const botaoProximo = carrosselEl.querySelector(".seta.proxima");
 
-botaoProximo?.addEventListener("click", () => {
-  mostrarSlide(slideAtual + 1);
-  reiniciarCarrossel();
-});
-
-pontos.forEach((ponto, indice) => {
-  ponto.addEventListener("click", () => {
-    mostrarSlide(indice);
+  botaoAnterior?.addEventListener("click", () => {
+    mostrarSlide(slideAtual - 1);
     reiniciarCarrossel();
   });
-});
 
-if (slides.length) reiniciarCarrossel();
+  botaoProximo?.addEventListener("click", () => {
+    mostrarSlide(slideAtual + 1);
+    reiniciarCarrossel();
+  });
+
+  pontos.forEach((ponto, indice) => {
+    ponto.addEventListener("click", () => {
+      mostrarSlide(indice);
+      reiniciarCarrossel();
+    });
+  });
+}
+
+/* ---------------------------------------------------------
+   Fetch + init
+   --------------------------------------------------------- */
+async function carregarBanners() {
+  try {
+    const resposta = await fetch(API_BANNERS);
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+
+    const dados = await resposta.json();
+    const banners = Array.isArray(dados) ? dados : [];
+
+    renderizarCarrossel(banners);
+  } catch (erro) {
+    console.error("Erro ao carregar banners:", erro);
+    if (carrosselEl) carrosselEl.hidden = true;
+  }
+}
+
+carregarBanners();
 
 /* =========================================================
    PETS EM DESTAQUE (API)
    ========================================================= */
 
-import url from '../ambiente.js'
-const API_URL  = `${url}/pet`;
+const API_URL = `${url}/pet`;
 const gradePets = document.getElementById("gradePets");
-console.log(API_URL)
+
 /* =========================================================
    PLACEHOLDER (SVG embutido — nunca dá 404)
    ========================================================= */
@@ -73,16 +180,16 @@ const PLACEHOLDER =
 /* =========================================================
    CONSTANTES DE TEMPO
    ========================================================= */
-const DIAS_POR_ANO    = 365;
-const DIAS_POR_MES    = 30.44;
+const DIAS_POR_ANO = 365;
+const DIAS_POR_MES = 30.44;
 const DIAS_POR_SEMANA = 7;
 
 /* =========================================================
    PORTE — faixas por espécie (em kg)
    ========================================================= */
 const FAIXAS_PORTE = {
-  CACHORRO: { pequeno: 10, medio: 25 },   // > 25 kg = grande
-  GATO:     { pequeno: 4,  medio: 6  },   // > 6  kg = grande
+  CACHORRO: { pequeno: 10, medio: 25 },
+  GATO: { pequeno: 4, medio: 6 },
 };
 
 const FAIXA_PADRAO = { pequeno: 10, medio: 25 };
@@ -93,8 +200,13 @@ function faixaDaEspecie(especie) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-  if (chave.includes("GATO") || chave.includes("FELINO")) return FAIXAS_PORTE.GATO;
-  if (chave.includes("CACHORRO") || chave.includes("CAO") || chave.includes("CANINO"))
+  if (chave.includes("GATO") || chave.includes("FELINO"))
+    return FAIXAS_PORTE.GATO;
+  if (
+    chave.includes("CACHORRO") ||
+    chave.includes("CAO") ||
+    chave.includes("CANINO")
+  )
     return FAIXAS_PORTE.CACHORRO;
 
   return FAIXA_PADRAO;
@@ -103,7 +215,7 @@ function faixaDaEspecie(especie) {
 function classePorte(pesoKg, especie) {
   const faixa = faixaDaEspecie(especie);
   if (pesoKg <= faixa.pequeno) return "Pequeno";
-  if (pesoKg <= faixa.medio)   return "Médio";
+  if (pesoKg <= faixa.medio) return "Médio";
   return "Grande";
 }
 
@@ -189,8 +301,6 @@ async function carregarDestaques() {
 
     const pets = await resposta.json();
 
-    // Mostra apenas os 4 primeiros disponíveis
-    console.log(pets)
     const destaques = pets
       .filter((p) => p && p.numero_identificacao != null)
       .filter((p) => p.status === "DISPONIVEL" || !p.status)
@@ -206,7 +316,7 @@ async function carregarDestaques() {
     const fragmento = document.createDocumentFragment();
     destaques.forEach((pet) => fragmento.appendChild(criarCardDestaque(pet)));
     gradePets.appendChild(fragmento);
-  } catch (erro) {  
+  } catch (erro) {
     console.error("Erro ao carregar pets em destaque:", erro);
     gradePets.innerHTML = `<p class="mensagem">Não foi possível carregar os pets em destaque.</p>`;
   }

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Gerenciar Banners · Painel Orelha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <link rel="stylesheet" href="../styles/components/model.css">
+    <link rel="stylesheet" href="../styles/admin-painel.css">
+    <link rel="stylesheet" href="../styles/admin-banners.css">
+</head>
+
+<body>
+
+<div class="painel-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sair sair-sidebar" id="sair">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Sair</span>
+        </div>
+
+        <div class="sidebar-logo">
+          <a href="./dashboard.html" class="logo-link">
+            <img src="../img/logodois.png" alt="Portal Orelha" />
+          </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-grupo">Menu principal</p>
+            <a href="./dashboard.html" class="nav-item">
+                <i class="fa-solid fa-house"></i> Início
+            </a>
+            <a href="./cadastrar-pet.html" class="nav-item">
+                <i class="fa-solid fa-paw"></i> Cadastrar Pet
+            </a>
+            <a href="./pets.html" class="nav-item">
+                <i class="fa-solid fa-list-check"></i> Gerenciar Pets
+            </a>
+            <a href="./solicitacoes-adocao.html" class="nav-item">
+                <i class="fa-solid fa-file-signature"></i> Solicitações de Adoção
+            </a>
+
+            <p class="nav-grupo">Trabalho Voluntário</p>
+            <a href="./cadastrar-servico-voluntario.html" class="nav-item">
+                <i class="fa-solid fa-user-plus"></i> Cadastrar Serviços Voluntários
+            </a>
+            <a href="./servicos-voluntarios.html" class="nav-item">
+                <i class="fa-solid fa-users-gear"></i> Gerenciar Serviços Voluntários
+            </a>
+            <a href="./inscricoes-voluntariado.html" class="nav-item">
+                <i class="fa-solid fa-people-carry-box"></i> Inscrições para Serviços Voluntários
+            </a>
+
+            <p class="nav-grupo">Banners</p>
+            <a href="./banners.html" class="nav-item ativo">
+                <i class="fa-solid fa-images"></i> Gerenciar Banners
+            </a>
+        </nav>
+    </aside>
+
+    <!-- ================= CONTEÚDO ================= -->
+    <div class="painel-main">
+
+        <header class="topbar">
+          <button
+            class="topbar-menu"
+            id="menuToggle"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+          >
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="topbar-usuario" id="topbarUsuario">
+            <i class="fa-solid fa-circle-user"></i>
+            <span></span>
+          </div>
+          <div class="sair desktop" id="sair">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sair</span>
+          </div>
+        </header>
+
+        <main class="conteudo">
+
+            <div class="titulo-bloco">
+                <h1>Gerenciar banners</h1>
+                <p>Controle as imagens que aparecem no carrossel da página inicial.</p>
+            </div>
+
+            <div class="banners-info" id="bannersInfo">
+                <i class="fa-solid fa-circle-info"></i>
+                <span id="bannersInfoTexto">—</span>
+            </div>
+
+            <!-- Grid de banners -->
+            <section class="banners-grid" id="bannersGrid">
+                <!-- Preenchido via JS -->
+            </section>
+
+        </main>
+    </div>
+</div>
+
+
+<!-- ============ MODAL DE CRIAÇÃO DE BANNER ============ -->
+<div class="modal-overlay" id="modalCriarBanner" hidden>
+    <div class="modal modal-banner">
+        <div class="modal-header-banner">
+            <div class="modal-header-texto">
+                <h3>Adicionar banner</h3>
+                <p>Preencha os dados que aparecerão no carrossel da página inicial.</p>
+            </div>
+            <button type="button" class="botao-fechar-banner" id="fecharModalBanner" aria-label="Fechar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="formCriarBanner" class="form-banner" novalidate>
+
+            <!-- Upload de imagem -->
+            <div class="campo-banner">
+                <label for="inputImagemBanner">
+                    Imagem do banner <span class="obrigatorio">*</span>
+                </label>
+                <div class="upload-banner" id="uploadBanner">
+                    <input type="file" id="inputImagemBanner" name="imagem" accept="image/*" hidden>
+                    <div class="upload-placeholder" id="uploadPlaceholder">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <strong>Clique para selecionar uma imagem</strong>
+                        <small>
+                            <b>JPG, PNG ou WebP</b> · Recomendado <b>1500×500px</b> · Máx 5MB
+                        </small>
+                    </div>
+                    <div class="upload-preview" id="uploadPreview" hidden>
+                        <img id="previewImagem" alt="Pré-visualização">
+                        <button type="button" class="remover-imagem" id="removerImagem" aria-label="Remover imagem">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Título -->
+            <div class="campo-banner">
+                <label for="inputTituloBanner">
+                    Título <span class="obrigatorio">*</span>
+                    <span class="contador-campo"><span id="contadorTitulo">0</span> / 150</span>
+                </label>
+                <input
+                    type="text"
+                    id="inputTituloBanner"
+                    name="titulo"
+                    maxlength="150"
+                    placeholder="Ex: Dezembro Verde 2026"
+                    required
+                >
+            </div>
+
+            <!-- Alt text -->
+            <div class="campo-banner">
+                <label for="inputAltBanner">
+                    Texto alternativo (acessibilidade) <span class="obrigatorio">*</span>
+                    <span class="contador-campo"><span id="contadorAlt">0</span> / 150</span>
+                </label>
+                <input
+                    type="text"
+                    id="inputAltBanner"
+                    name="alt"
+                    maxlength="150"
+                    placeholder="Descreva o que aparece na imagem"
+                    required
+                >
+            </div>
+
+            <!-- Rodapé do modal -->
+            <div class="modal-acoes-banner">
+                <button type="button" class="botao-secundario" id="cancelarCriarBanner">Cancelar</button>
+                <button type="submit" class="botao-primario-banner" id="salvarBanner">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Adicionar banner</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ============ MODAL DE CONFIRMAÇÃO DE EXCLUSÃO ============ -->
+<div class="modal-overlay" id="modalExcluirBanner" hidden>
+    <div class="modal">
+        <div class="modal-icone perigo">
+            <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <h3>Excluir banner?</h3>
+        <p id="modalExcluirTexto">O banner será removido permanentemente.</p>
+        <div class="modal-acoes">
+            <button type="button" class="botao-secundario" id="cancelarExcluirBanner">Cancelar</button>
+            <button type="button" class="botao-perigo" id="confirmarExcluirBanner">Sim, excluir</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" hidden></div>
+
+
+<script type="module" src="../scripts/components/nomeAdmin.js"></script>
+<script type="module" src="../scripts/components/sidebar.js"></script>
+<script type="module" src="../scripts/components/logout.js"></script>
+<script type="module" src="../scripts/admin-banners.js"></script>
+
+</body>
+</html>
