@@ -67,7 +67,7 @@ export const perguntas = [
 
     {
         id: 15,
-        texto: "Quantas pessoas moram com você?",
+        texto: "Quantas pessoas residem a casa? (Incluindo você)",
         tipo: "number"
     },
 
