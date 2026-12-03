@@ -239,7 +239,7 @@ img {
     border: 1px solid #eee2d5;
     border-radius: 15px;
     padding: 22px;
-    position: sticky;
+    position: relative;
     top: 20px;
 }
 
